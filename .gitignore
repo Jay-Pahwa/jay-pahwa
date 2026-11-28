@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Never commit the data pack!
+ridgeline_data_pack*/
+data/
+gps/
+stations.csv
+maintenance_log.md
+*.zip
+*.nmea
