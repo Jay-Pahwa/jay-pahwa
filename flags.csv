@@ -1,0 +1,16 @@
+station_id,channel,start_utc,end_utc,issue,action,note
+S01,all,2025-03-01 00:00,2025-04-11 23:50,high-altitude climate outlier (real),keep,Station is at 2913 m (1279 m above network median); colder temps and lower pressure are physically real.
+S02,pressure_hpa,2025-03-21 17:20,2025-04-11 23:50,uncalibrated pressure offset (+6.9 hPa),correct,Persistent +6.9 hPa step vs pairwise neighbor differences starting 2025-03-21 17:20; subtract +6.9 hPa onward.
+S03,temp_c,2025-03-05 14:20,2025-03-05 14:20,sensor sentinel spike,exclude,Single-interval impossible temperature reading of -40.0 C (classic sensor bus error sentinel).
+S03,temp_c,2025-03-12 03:40,2025-03-12 03:40,sensor sentinel spike,exclude,Single-interval impossible temperature reading of 85.0 C (classic sensor bus error sentinel).
+S03,temp_c,2025-03-18 06:00,2025-03-21 14:00,stuck temperature sensor,exclude,Temperature frozen at exactly 6.5 C for 481 consecutive intervals (80.2 hours).
+S03,temp_c,2025-04-02 22:10,2025-04-02 22:10,sensor sentinel spike,exclude,Single-interval impossible temperature reading of -40.0 C (classic sensor bus error sentinel).
+S03,temp_c,2025-04-08 09:50,2025-04-08 09:50,sensor sentinel spike,exclude,Single-interval impossible temperature reading of 85.0 C (classic sensor bus error sentinel).
+S04,rain_mm,2025-03-29 00:00,2025-04-02 16:30,clogged rain gauge and dump,exclude,Recorded 0.0 mm during network rainstorms followed by 33.4 mm sudden dump when cleared at 2025-04-02 16:10.
+S04,temp_c,2025-03-30 00:00,2025-04-11 23:50,daytime radiative warm bias,exclude,"Daytime (GHI>400) minus nighttime temp residual shifted +2.9 C after 2025-03-30, indicating radiative heating bias."
+S05,metadata,2025-03-01 00:00,2025-04-11 23:50,station coordinates mismatch GPS,correct,"GPS median fix is (39.7540, -104.8957) vs stations.csv (39.5700, -104.8957); update stations.csv to GPS coordinates."
+S05,rh_pct,2025-03-07 12:10,2025-03-11 00:00,saturated stuck humidity sensor,exclude,RH pinned at 100-105% (max 105%) while neighboring stations averaged 56%.
+S06,all,2025-03-24 16:10,2025-04-11 23:50,logger clock shifted -360 min,correct,NMEA GPS shows logger clock jumped from 0 to -360 min vs UTC; shift timestamps by +360 min from row 3409 onward.
+S07,wind_kmh,2025-03-26 16:10,2025-04-11 23:50,anemometer scaling error,correct,"Wind speed ratio vs network drops from 0.96 to 0.25 (factor ~3.76x, consistent with m/s vs km/h); multiply by 3.6 if confirmed m/s."
+S08,all,2025-03-16 14:00,2025-03-18 01:30,missing data gap,exclude,Continuous logging outage of 1 days 11:40:00 with no records in CSV or GPS.
+S08,all,2025-04-05 00:00,2025-04-05 23:50,duplicate timestamps appended,correct,Found 144 duplicate 10-minute records; deduplicate by keeping first occurrence per timestamp.
