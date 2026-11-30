@@ -1,6 +1,9 @@
 Jay Pahwa
+
 jay.pahwa@mitwpu.edu.in
+
 https://drive.google.com/file/d/1_neqNfBx80rm7yPKTYvF477n1XU-uJWC/view
+
 Run: python check.py <path_to_data_pack>
 
 # Ridgeline Weather Network Quality Checker
