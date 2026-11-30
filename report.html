@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ridgeline Weather Network — Spring Health Report</title>
+  <style>
+    @page { size: A4 portrait; margin: 14mm 15mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1c242b;
+      background: #f4f5f7;
+      font-size: 9.5pt;
+      line-height: 1.42;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto;
+      padding: 14mm 15mm;
+      background: #ffffff;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    @media print {
+      body { background: #fff; }
+      .page { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
+    }
+
+    header {
+      border-bottom: 2px solid #1c242b;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .title-block h1 { font-size: 16pt; font-weight: 700; letter-spacing: -0.02em; color: #111827; }
+    .title-block p { font-size: 9pt; color: #4b5563; margin-top: 2px; }
+    .meta { text-align: right; font-size: 8.5pt; color: #4b5563; }
+    .meta strong { color: #111827; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .box {
+      border: 1px solid #d1d5db;
+      border-top: 3px solid #1e3a5f;
+      padding: 9px 11px;
+      background: #f9fafb;
+    }
+    .box.action {
+      border-top-color: #b45309;
+      background: #fffbeb;
+    }
+    .box h2 {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    .box.action h2 { color: #92400e; }
+    .box p { font-size: 9pt; }
+    .big-stat { font-size: 13.5pt; font-weight: 700; color: #111827; margin-bottom: 3px; }
+
+    h3 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #111827;
+      margin: 12px 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.4pt;
+      margin-bottom: 10px;
+    }
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: #374151;
+      background: #f3f4f6;
+      padding: 5px 6px;
+      border-bottom: 1.5px solid #9ca3af;
+    }
+    td {
+      padding: 5px 6px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 1.5px solid #9ca3af; }
+
+    .badge {
+      display: inline-block;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .b-good { background: #dcfce7; color: #166534; }
+    .b-fix  { background: #fef3c7; color: #92400e; }
+    .b-part { background: #fee2e2; color: #991b1b; }
+
+    /* 6-week timeline visual */
+    .timeline-wrap { margin: 6px 0 12px; }
+    .tl-header {
+      display: grid;
+      grid-template-columns: 118px repeat(6, 1fr);
+      font-size: 7.5pt;
+      color: #6b7280;
+      margin-bottom: 3px;
+    }
+    .tl-header span { text-align: center; border-left: 1px solid #e5e7eb; }
+    .tl-header span:first-child { text-align: left; border-left: none; }
+    .tl-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 8pt;
+    }
+    .tl-label { font-weight: 600; color: #1f2937; white-space: nowrap; }
+    .tl-label span { font-weight: 400; color: #6b7280; font-size: 7.5pt; }
+    .tl-track {
+      position: relative;
+      height: 11px;
+      background: #d1fae5;
+      border: 1px solid #a7f3d0;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .seg { position: absolute; top: 0; bottom: 0; }
+    .seg-fix { background: #f59e0b; }
+    .seg-excl { background: #dc2626; }
+    .seg-dot { background: #dc2626; width: 3px; }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 7.8pt;
+      color: #4b5563;
+      margin-top: 5px;
+    }
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+    .leg-swatch { width: 11px; height: 8px; border-radius: 2px; display: inline-block; }
+
+    .visit-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .steps ol { padding-left: 16px; font-size: 8.6pt; }
+    .steps li { margin-bottom: 4px; }
+    .runner-up {
+      border-left: 2px solid #d1d5db;
+      padding-left: 10px;
+      font-size: 8.4pt;
+      color: #374151;
+    }
+    .runner-up p { margin-bottom: 5px; }
+
+    footer {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 7.6pt;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="title-block">
+        <h1>Ridgeline Weather Network: Spring Health Report</h1>
+        <p>Data review &amp; technician dispatch guide for the 6-week spring climate summary</p>
+      </div>
+      <div class="meta">
+        <div><strong>Period:</strong> 1 Mar – 11 Apr 2025 (6 weeks)</div>
+        <div><strong>Prepared for:</strong> Network Coordinator</div>
+      </div>
+    </header>
+
+    <div class="summary-strip">
+      <div class="box">
+        <h2>1. Spring Climate Summary Readiness</h2>
+        <div class="big-stat">98.5% of readings usable after quick fixes</div>
+        <p><strong>No station needs to be dropped entirely.</strong> Five software fixes restore clean records at S02, S05, S06, S07, and S08. Only short, specific windows at S03, S04, S05, and S08 should be left out of the spring averages.</p>
+      </div>
+      <div class="box action">
+        <h2>2. Where to Send the Technician Next Week</h2>
+        <div class="big-stat">Send to S06 — South Hills Fire Station</div>
+        <p>After the March 24 battery swap, S06's clock switched to local time (6 hours behind UTC). <strong>Every sensor at S06 is currently mis-stamped.</strong> A 15-minute clock &amp; GPS-sync check restores all 7 measurements with no new parts.</p>
+      </div>
+    </div>
+
+    <h3>Station-by-Station Decision Table (What to Use for Monday's Summary)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:17%;">Station</th>
+          <th style="width:14%;">Status</th>
+          <th style="width:36%;">What We Found (Plain English)</th>
+          <th style="width:33%;">Action Before Publishing Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>S01</strong> Saddle Ridge<br><span style="color:#6b7280;">2,913 m</span></td>
+          <td><span class="badge b-good">Use All</span></td>
+          <td>Clean across all 6 weeks. Colder readings (-18.7 °C) and lower pressure are normal for its high mountain altitude.</td>
+          <td><strong>Keep as-is.</strong> Do not remove its cold days as errors.</td>
+        </tr>
+        <tr>
+          <td><strong>S02</strong> North Mesa<br><span style="color:#6b7280;">1,623 m</span></td>
+          <td><span class="badge b-fix">Quick Fix</span></td>
+          <td>Pressure jumped +6.6 hPa on Mar 21 at 11:20 AM local when the spare pressure board was fitted without calibration.</td>
+          <td><strong>Correct pressure:</strong> subtract 6.6 hPa from Mar 21 (17:20 UTC) onward. All other sensors are fine.</td>
+        </tr>
+        <tr>
+          <td><strong>S03</strong> Valley Library<br><span style="color:#6b7280;">1,523 m</span></td>
+          <td><span class="badge b-part">Trim Temp</span></td>
+          <td>Temperature froze at 6.5 °C for 80 hours (Mar 18–21) and logged 4 impossible glitches (-40 °C / +85 °C).</td>
+          <td><strong>Exclude temperature</strong> for Mar 18–21 and the 4 glitch timestamps. Keep all other S03 sensors.</td>
+        </tr>
+        <tr>
+          <td><strong>S04</strong> Foothills Garden<br><span style="color:#6b7280;">1,763 m</span></td>
+          <td><span class="badge b-part">Trim 2 Ch.</span></td>
+          <td>Leaves clogged the rain funnel during Mar 29–31 storms, then dumped 33.4 mm during cleaning on Apr 2. Afternoon temperatures also ran ~2.9 °C too warm late March–April after the white fence/post repaint.</td>
+          <td><strong>Exclude rain</strong> for Mar 29–Apr 2 (16:30 UTC) and <strong>exclude temperature</strong> from Mar 30 onward (night temps look normal, but daytime highs are inflated).</td>
+        </tr>
+        <tr>
+          <td><strong>S05</strong> Eastside Rec<br><span style="color:#6b7280;">1,644 m</span></td>
+          <td><span class="badge b-part">Trim + Map</span></td>
+          <td>Humidity stayed stuck at 100–105% during sunny weather (Mar 7–11). Also, the station sheet lists latitude 39.5700° instead of GPS 39.7540° (swapped digits, 20 km off).</td>
+          <td><strong>Exclude humidity</strong> for Mar 7–11. <strong>Fix map location</strong> to 39.7540° N before plotting stations.</td>
+        </tr>
+        <tr>
+          <td><strong>S06</strong> South Hills Fire<br><span style="color:#6b7280;">1,891 m</span></td>
+          <td><span class="badge b-fix">Quick Fix</span></td>
+          <td>Logger rebooted on local time after the Mar 24 battery swap; timestamps from Mar 24 (16:10 UTC) onward are 6 hours early.</td>
+          <td><strong>Correct timestamps:</strong> shift all readings after the reboot forward by +6 hours. All sensor values are healthy.</td>
+        </tr>
+        <tr>
+          <td><strong>S07</strong> Riverbend Farm<br><span style="color:#6b7280;">1,525 m</span></td>
+          <td><span class="badge b-fix">Fix / Check</span></td>
+          <td>After fitting a different-brand spare wind sensor on Mar 26, wind speeds dropped to roughly one-quarter of neighbors (consistent with m/s logged as km/h).</td>
+          <td><strong>Hold or correct wind</strong> after Mar 26 (16:10 UTC). Multiply by 3.6 only after confirming the spare sensor's unit; otherwise leave post-Mar 26 wind out.</td>
+        </tr>
+        <tr>
+          <td><strong>S08</strong> Plains Grange<br><span style="color:#6b7280;">1,437 m</span></td>
+          <td><span class="badge b-fix">Quick Fix</span></td>
+          <td>36-hour data gap during the Mar 16–18 SIM outage, plus April 5 was accidentally saved twice at the end of the file.</td>
+          <td><strong>Remove duplicate April 5 rows</strong> (keep first copy) and leave the Mar 16–18 gap blank (do not fill with zeros).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Six-Week Data Health Timeline (1 Mar – 11 Apr 2025)</h3>
+    <div class="timeline-wrap">
+      <div class="tl-header">
+        <span>Station</span>
+        <span>W1 (Mar 1–7)</span>
+        <span>W2 (Mar 8–14)</span>
+        <span>W3 (Mar 15–21)</span>
+        <span>W4 (Mar 22–28)</span>
+        <span>W5 (Mar 29–Apr 4)</span>
+        <span>W6 (Apr 5–11)</span>
+      </div>
+      <!-- Exact percentage offsets over 42 days (0% = Mar 1 00:00, 100% = Apr 12 00:00) -->
+      <div class="tl-row">
+        <div class="tl-label">S01 <span>Saddle Ridge</span></div>
+        <div class="tl-track"></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">S02 <span>North Mesa</span></div>
+        <div class="tl-track"><div class="seg seg-fix" style="left:49.3%; width:50.7%;" title="Pressure +6.6 hPa"></div></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">S03 <span>Valley Lib.</span></div>
+        <div class="tl-track">
+          <div class="seg seg-dot" style="left:10.9%;"></div>
+          <div class="seg seg-dot" style="left:26.5%;"></div>
+          <div class="seg seg-excl" style="left:41.1%; width:7.9%;" title="Temp stuck 80h"></div>
+          <div class="seg seg-dot" style="left:78.4%;"></div>
+          <div class="seg seg-dot" style="left:91.4%;"></div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">S04 <span>Foothills</span></div>
+        <div class="tl-track">
+          <div class="seg seg-excl" style="left:66.7%; width:33.3%;" title="Rain clog + Temp warm bias"></div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">S05 <span>Eastside Rec</span></div>
+        <div class="tl-track">
+          <div class="seg seg-excl" style="left:15.5%; width:8.3%;" title="RH stuck 100-105%"></div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">S06 <span>South Hills</span></div>
+        <div class="tl-track">
+          <div class="seg seg-fix" style="left:56.4%; width:43.6%;" title="Clock -6h"></div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">S07 <span>Riverbend</span></div>
+        <div class="tl-track">
+          <div class="seg seg-fix" style="left:61.1%; width:38.9%;" title="Wind scaling ~0.27x"></div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-label">S08 <span>Plains Grange</span></div>
+        <div class="tl-track">
+          <div class="seg seg-excl" style="left:37.1%; width:3.5%;" title="SIM gap 36h"></div>
+          <div class="seg seg-fix" style="left:83.3%; width:2.4%;" title="Duplicate Apr 5"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="leg-item"><span class="leg-swatch" style="background:#d1fae5; border:1px solid #a7f3d0;"></span>Clean &amp; ready</div>
+        <div class="leg-item"><span class="leg-swatch" style="background:#f59e0b;"></span>Fixable in software (clock, offset, scaling, duplicates)</div>
+        <div class="leg-item"><span class="leg-swatch" style="background:#dc2626;"></span>Exclude affected channel(s) or gap</div>
+      </div>
+    </div>
+
+    <h3>Technician Visit Plan — 1 Hour at S06 (South Hills Fire Station)</h3>
+    <div class="visit-grid">
+      <div class="steps">
+        <ol>
+          <li><strong>Check logger clock &amp; timezone first (10 min):</strong> Confirm the display is showing Mountain Daylight Time instead of UTC, and check why the GPS receiver (which is receiving valid UTC fixes) did not auto-sync the clock after the battery reboot.</li>
+          <li><strong>Set clock to UTC &amp; enable GPS auto-sync (15 min):</strong> Reset to UTC, enable automatic GPS time sync, and test a brief power-cycle to ensure it stays on UTC.</li>
+          <li><strong>Inspect battery &amp; solar charging (20 min):</strong> Check battery voltage and solar panel wiring so the next cloudy week does not trigger another flat-battery reboot.</li>
+          <li><strong>Verify live upload (15 min):</strong> Confirm the next 10-minute record arrives on the server with the right UTC timestamp.</li>
+        </ol>
+      </div>
+      <div class="runner-up">
+        <p><strong>Why S06 over S07 (runner-up)?</strong></p>
+        <p>S06's clock error is actively mis-stamping <em>all 7 sensors</em> every 10 minutes and requires zero spare parts to fix permanently.</p>
+        <p>S07's wind issue only affects 1 sensor—and can be checked without a site visit by asking the volunteer for the spare anemometer's model number or box label first.</p>
+        <p>S02's pressure board also affects only 1 sensor and requires a calibration kit that the volunteer does not have on site.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Generated from automated audit (<code>check.py</code> → <code>flags.csv</code>, 15 verified flags across 8 stations).</span>
+      <span>Ridgeline Schools Weather Network — Page 1 of 1</span>
+    </footer>
+  </div>
+</body>
+</html>
