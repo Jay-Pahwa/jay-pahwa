@@ -218,7 +218,7 @@ def run_checker(pack_dir: str) -> pd.DataFrame:
             deltas = []
             for o in others:
                 d_pre = (pres_mat[sid] - pres_mat[o]).loc[ts_step - pd.Timedelta(hours=24) : ts_step - pd.Timedelta(minutes=10)].median()
-                d_post = (pres_mat[sid] - pres_mat[o]).loc[ts_step : ts_step + pd.Timedelta(hours=24)].median()
+                d_post = (pres_mat[sid] - pres_mat[o]).loc[ts_step:].median()
                 if pd.notna(d_pre) and pd.notna(d_post):
                     deltas.append(d_post - d_pre)
             if deltas and abs(np.median(deltas)) >= 3.0:

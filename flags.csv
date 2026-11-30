@@ -1,6 +1,6 @@
 station_id,channel,start_utc,end_utc,issue,action,note
 S01,all,2025-03-01 00:00,2025-04-11 23:50,high-altitude climate outlier (real),keep,Station is at 2913 m (1279 m above network median); colder temps and lower pressure are physically real.
-S02,pressure_hpa,2025-03-21 17:20,2025-04-11 23:50,uncalibrated pressure offset (+6.9 hPa),correct,Persistent +6.9 hPa step vs pairwise neighbor differences starting 2025-03-21 17:20; subtract +6.9 hPa onward.
+S02,pressure_hpa,2025-03-21 17:20,2025-04-11 23:50,uncalibrated pressure offset (+6.6 hPa),correct,Persistent +6.6 hPa step vs pairwise neighbor differences starting 2025-03-21 17:20; subtract +6.6 hPa onward.
 S03,temp_c,2025-03-05 14:20,2025-03-05 14:20,sensor sentinel spike,exclude,Single-interval impossible temperature reading of -40.0 C (classic sensor bus error sentinel).
 S03,temp_c,2025-03-12 03:40,2025-03-12 03:40,sensor sentinel spike,exclude,Single-interval impossible temperature reading of 85.0 C (classic sensor bus error sentinel).
 S03,temp_c,2025-03-18 06:00,2025-03-21 14:00,stuck temperature sensor,exclude,Temperature frozen at exactly 6.5 C for 481 consecutive intervals (80.2 hours).
